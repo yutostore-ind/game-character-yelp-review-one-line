@@ -16,6 +16,15 @@ function validateEntry(entry: string): void {
   if (entry.includes("\n") || entry.includes("\r")) {
     throw new Error("entry must be a single line");
   }
+  // Brief guards: star verdict up front, one concrete habit, petty signature.
+  if (!entry.startsWith("One star. ")) {
+    throw new Error("entry must open with the star verdict");
+  }
+  for (const needle of ["mother's death cutscene", "quest-giver", "Elian", "orphan since Tuesday"]) {
+    if (!entry.includes(needle)) {
+      throw new Error(`entry is missing required detail: ${needle}`);
+    }
+  }
 }
 
 function main(): void {
