@@ -1,46 +1,54 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-const ENTRY =
+// One line, at most 199 characters: a game character rating the player.
+// Star verdict first, one concrete habit in the middle, petty sign-off last.
+const REVIEW =
   "One star. He skipped my mother's death cutscene, then asked the quest-giver to repeat why we're avenging her. - Elian, orphan since Tuesday";
-const MAX_ENTRY_CHARS = 199;
-const OUTPUT_PATH = "/output/entry.txt";
+const LIMIT = 199;
+const TARGET = "/output/entry.txt";
 
-function validateEntry(entry: string): void {
-  if (!entry || entry.trim().length === 0) {
-    throw new Error("entry must not be empty");
+function checkReview(text: string): void {
+  if (text.trim().length === 0) {
+    throw new Error("review must not be blank");
   }
-  if (entry.length > MAX_ENTRY_CHARS) {
-    throw new Error(`entry is ${entry.length} chars, limit is ${MAX_ENTRY_CHARS}`);
+  if (text.length > LIMIT) {
+    throw new Error(`review runs ${text.length} characters, over the ${LIMIT} cap`);
   }
-  if (entry.includes("\n") || entry.includes("\r")) {
-    throw new Error("entry must be a single line");
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("review must stay on one line");
   }
-  // Brief guards: star verdict up front, one concrete habit, petty signature.
-  if (!entry.startsWith("One star. ")) {
-    throw new Error("entry must open with the star verdict");
+  if (!text.startsWith("One star. ")) {
+    throw new Error("review must open with its star verdict");
   }
-  for (const needle of ["mother's death cutscene", "quest-giver", "Elian", "orphan since Tuesday"]) {
-    if (!entry.includes(needle)) {
-      throw new Error(`entry is missing required detail: ${needle}`);
+  const anchors = [
+    "mother's death cutscene",
+    "quest-giver",
+    "avenging her",
+    "Elian",
+    "orphan since Tuesday",
+  ];
+  for (const anchor of anchors) {
+    if (!text.includes(anchor)) {
+      throw new Error(`review lost its concrete detail: ${anchor}`);
     }
   }
 }
 
-function main(): void {
-  validateEntry(ENTRY);
-  mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
-  writeFileSync(OUTPUT_PATH, ENTRY, "utf8"); // no trailing newline
-  const readback = readFileSync(OUTPUT_PATH, "utf8");
-  if (readback !== ENTRY) {
-    throw new Error("readback mismatch: written entry differs from source");
+function emitReview(): void {
+  checkReview(REVIEW);
+  mkdirSync(dirname(TARGET), { recursive: true });
+  writeFileSync(TARGET, REVIEW, "utf8");
+  const written = readFileSync(TARGET, "utf8");
+  if (written !== REVIEW) {
+    throw new Error("readback does not match the review");
   }
-  if (readback.endsWith("\n") || readback.endsWith("\r")) {
-    throw new Error("entry must not end with a newline");
+  if (written.endsWith("\n") || written.endsWith("\r")) {
+    throw new Error("review must not end with a newline");
   }
-  if (Buffer.byteLength(readback, "utf8") !== readback.length) {
-    throw new Error("entry must be plain ASCII so chars equal bytes");
+  if (Buffer.byteLength(written, "utf8") !== written.length) {
+    throw new Error("review must be plain ASCII so characters equal bytes");
   }
 }
 
-main();
+emitReview();
